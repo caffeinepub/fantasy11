@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Build an app similar to Dream11 (fantasy sports).",
+  "architectural_notes": [],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- App logo: bold fantasy-sports emblem, modern flat style (fantasy11-logo.dim_512x512.png)\n- Wide hero/banner illustration: stadium + abstract player silhouettes, warm energetic palette (fantasy11-hero.dim_1600x600.png)\n- Set of 4 role icons in consistent style (role-icons-set.dim_512x512.png)",
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-sign-in-and-show-the-signed-in-user-state-across-the-app-signed-out-signing-in-signed-in",
+      "title": "Implement Internet Identity sign-in and show the signed-in user state across the app (signed out, signing in, signed in).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-core-user-flows-in-the-frontend-match-lobby-browse-matches-contest-lobby-browse-contests-for-a-match-team-builder-select-players-within-constraints-and-my-contests-entries-view-joined-contests-and-submitted-teams",
+      "title": "Build core user flows in the frontend: Match Lobby (browse matches), Contest Lobby (browse contests for a match), Team Builder (select players within constraints), and My Contests/Entries (view joined contests and submitted teams).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-team-building-constraints-typical-of-dream11-style-apps-fixed-team-size-per-role-minimum-maximum-and-a-credit-budget-cap-validate-constraints-on-both-frontend-and-backend",
+      "title": "Add team-building constraints typical of Dream11-style apps: fixed team size, per-role minimum/maximum, and a credit/budget cap; validate constraints on both frontend and backend.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-simple-scoring-workflow-for-mvp-allow-admin-to-submit-player-stats-for-a-match-and-compute-entry-scores-contest-leaderboard-from-those-stats",
+      "title": "Add a simple scoring workflow for MVP: allow admin to submit player stats for a match and compute entry scores + contest leaderboard from those stats.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-coherent-visual-theme-and-layout-system-for-a-fantasy-sports-product-distinct-style-consistent-typography-spacing-and-component-styling-using-tailwind-shadcn-components-avoid-blue-purple-as-primary-brand-colors",
+      "title": "Create a coherent visual theme and layout system for a fantasy-sports product (distinct style, consistent typography, spacing, and component styling) using Tailwind + shadcn components; avoid blue/purple as primary brand colors.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-and-include-required-static-image-assets-and-render-them-in-the-ui-from-frontend-public-assets-generated-do-not-serve-images-from-the-backend",
+      "title": "Generate and include required static image assets and render them in the UI from frontend/public/assets/generated (do not serve images from the backend).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Create an app like Dream11 (fantasy sports platform).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Create a backend data model and APIs for a fantasy sports MVP: matches, players, contests, user entries (teams), and a simple scoring system; persist all data in the single Motoko actor.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Provide an admin-only (developer) setup path to seed demo data (matches, players, contests) so the app is usable without integrating external sports APIs.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Fantasy11",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

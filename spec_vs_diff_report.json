@@ -1,0 +1,135 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-18T08:28:06.367Z",
+  "summary": "The diff implements substantial frontend routing/pages, Internet Identity login UI, team-constraint logic on the frontend, and a preliminary Motoko backend model. However, several BuildRequest acceptance criteria are not evidenced (notably stable persistence across upgrades, complete/filtered backend APIs, idempotent/admin-restricted seeding with required volume, and clear principal display). The diff also introduces extra features (user profiles, access-control secret initialization, and branding/footer) not requested.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "UI clearly indicates whether the user is signed in and shows a stable user identifier (e.g., principal text).",
+      "reason": "Login state is indicated (Login/Logout/Logging in), and profile name is shown, but there is no evidence of displaying a stable identifier such as the caller principal anywhere in the shown UI.",
+      "evidence": [
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/components/layout/AppHeader.tsx",
+        "frontend/src/hooks/useCurrentUser.ts"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Persist all backend data across canister upgrades using stable variables (no external database).",
+      "reason": "The backend shows in-memory Maps and counters (`let matches = Map.empty...`, `var nextMatchId = 1`, etc.) but no evidence of `stable` variables or `preupgrade/postupgrade` logic to persist across upgrades.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Backend exposes query/update methods to: list matches, list players by match, list contests by match, create contest, join contest by submitting a team, and get a user’s entries.",
+      "reason": "Evidence exists for listing matches and contests by match. The backend snippet shows `getPlayers()` without match filtering, and the diff does not evidence methods for 'list players by match' or 'create contest'. Frontend calls `submitTeam` and `getUserEntries`, but the corresponding backend methods are not shown in the provided backend diff snippet (truncated), so their implementation cannot be confirmed from the diff summary.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useFantasyMutations.ts",
+        "frontend/src/hooks/useFantasyQueries.ts"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Validate team-building constraints on both frontend and backend; backend rejects invalid entries returning a structured error.",
+      "reason": "Frontend constraint validation is implemented (`validateTeam`) and used for submission gating, but there is no evidence in the backend snippet of constraint checks when submitting a team, nor evidence of returning structured (non-trap) validation errors (the backend uses `Runtime.trap` for authorization).",
+      "evidence": [
+        "frontend/src/domain/teamConstraints.ts",
+        "frontend/src/components/fantasy/TeamSummaryPanel.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Admin-only seed demo data idempotently; seeded data includes at least 2 matches, 20+ players per match with roles/credits, and 2+ contests per match.",
+      "reason": "`createDemoData` is admin-gated, but it seeds only 1 match, 1 player, and 1 contest in the shown code, and it is not idempotent (re-calling will add duplicates by incrementing IDs) based on the visible implementation.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useFantasyMutations.ts"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "All required generated images exist under frontend/public/assets/generated with the specified filenames.",
+      "reason": "UI references the logo path, but the diff summary does not show the actual static image files being added under `frontend/public/assets/generated` (and omitted files list does not provide their names). Therefore existence of the required three image assets cannot be verified from this diff summary.",
+      "evidence": [
+        "frontend/src/components/layout/AppHeader.tsx"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "Use the hero/banner artwork on the landing or Match Lobby page (served from frontend/public/assets/generated; not from backend).",
+      "reason": "Only the logo usage is evidenced in the header. No evidence in the shown diffs that the hero/banner image is rendered on the landing/Match Lobby page.",
+      "evidence": [
+        "frontend/src/components/layout/AppHeader.tsx",
+        "frontend/src/App.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "User profile management (save/get caller profile) and forced profile setup modal flow.",
+      "reason": "BuildRequest does not request user profiles or a required name-collection onboarding modal as part of MVP requirements.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/auth/ProfileSetupModal.tsx",
+        "frontend/src/hooks/useFantasyMutations.ts",
+        "frontend/src/hooks/useCurrentUser.ts"
+      ]
+    },
+    {
+      "description": "Custom access control initialization via secret URL parameter (`caffeineAdminToken`) and `_initializeAccessControlWithSecret` actor call.",
+      "reason": "BuildRequest requests admin-restricted seeding and admin scoring, but does not request a secret-token bootstrap mechanism passed via URL parameters, nor an initialization endpoint for access control.",
+      "evidence": [
+        "frontend/src/hooks/useActor.ts"
+      ]
+    },
+    {
+      "description": "Caffeine.ai promotional footer link.",
+      "reason": "Not requested by the BuildRequest requirements or acceptance criteria.",
+      "evidence": [
+        "frontend/src/components/layout/AppLayout.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.66,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/AdminGuard.tsx",
+    "frontend/src/components/auth/LoginButton.tsx",
+    "frontend/src/components/auth/ProfileSetupModal.tsx",
+    "frontend/src/components/auth/RequireAuthInline.tsx",
+    "frontend/src/components/fantasy/RoleIcon.tsx",
+    "frontend/src/components/fantasy/TeamSummaryPanel.tsx",
+    "frontend/src/components/layout/AppHeader.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/domain/teamConstraints.ts",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useCurrentUser.ts",
+    "frontend/src/hooks/useFantasyMutations.ts",
+    "frontend/src/hooks/useFantasyQueries.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/ContestDetailPage.tsx",
+    "frontend/src/pages/ContestLobbyPage.tsx",
+    "frontend/src/pages/EntryDetailPage.tsx",
+    "frontend/src/pages/LeaderboardPage.tsx",
+    "frontend/src/pages/MatchDetailPage.tsx",
+    "frontend/src/pages/MatchLobbyPage.tsx",
+    "frontend/src/pages/MyEntriesPage.tsx",
+    "frontend/src/pages/TeamBuilderPage.tsx",
+    "frontend/src/pages/admin/AdminScoringPage.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-internet-identity-sign-in-and-show-the-signed-in-user-state-across-the-app-signed-out-signing-in-signed-in",
+      "featureTitle": "Implement Internet Identity sign-in and show the signed-in user state across the app (signed out, signing in, signed in).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/components/auth/ProfileSetupModal.tsx",
+        "frontend/src/components/auth/RequireAuthInline.tsx",
+        "frontend/src/hooks/useActor.ts",
+        "frontend/src/hooks/useCurrentUser.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-build-core-user-flows-in-the-frontend-match-lobby-browse-matches-contest-lobby-browse-contests-for-a-match-team-builder-select-players-within-constraints-and-my-contests-entries-view-joined-contests-and-submitted-teams",
+      "featureTitle": "Build core user flows in the frontend: Match Lobby (browse matches), Contest Lobby (browse contests for a match), Team Builder (select players within constraints), and My Contests/Entries (view joined contests and submitted teams).",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/AppLayout.tsx",
+        "frontend/src/hooks/useFantasyMutations.ts",
+        "frontend/src/hooks/useFantasyQueries.ts",
+        "frontend/src/pages/ContestDetailPage.tsx",
+        "frontend/src/pages/ContestLobbyPage.tsx",
+        "frontend/src/pages/EntryDetailPage.tsx",
+        "frontend/src/pages/MatchDetailPage.tsx",
+        "frontend/src/pages/MatchLobbyPage.tsx",
+        "frontend/src/pages/MyEntriesPage.tsx",
+        "frontend/src/pages/TeamBuilderPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-team-building-constraints-typical-of-dream11-style-apps-fixed-team-size-per-role-minimum-maximum-and-a-credit-budget-cap-validate-constraints-on-both-frontend-and-backend",
+      "featureTitle": "Add team-building constraints typical of Dream11-style apps: fixed team size, per-role minimum/maximum, and a credit/budget cap; validate constraints on both frontend and backend.",
+      "files": [
+        "frontend/src/components/fantasy/TeamSummaryPanel.tsx",
+        "frontend/src/domain/teamConstraints.ts",
+        "frontend/src/pages/TeamBuilderPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-simple-scoring-workflow-for-mvp-allow-admin-to-submit-player-stats-for-a-match-and-compute-entry-scores-contest-leaderboard-from-those-stats",
+      "featureTitle": "Add a simple scoring workflow for MVP: allow admin to submit player stats for a match and compute entry scores + contest leaderboard from those stats.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/auth/AdminGuard.tsx",
+        "frontend/src/hooks/useFantasyMutations.ts",
+        "frontend/src/pages/LeaderboardPage.tsx",
+        "frontend/src/pages/admin/AdminScoringPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-6"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-a-coherent-visual-theme-and-layout-system-for-a-fantasy-sports-product-distinct-style-consistent-typography-spacing-and-component-styling-using-tailwind-shadcn-components-avoid-blue-purple-as-primary-brand-colors",
+      "featureTitle": "Create a coherent visual theme and layout system for a fantasy-sports product (distinct style, consistent typography, spacing, and component styling) using Tailwind + shadcn components; avoid blue/purple as primary brand colors.",
+      "files": [
+        "frontend/src/components/layout/AppHeader.tsx",
+        "frontend/src/components/layout/AppLayout.tsx",
+        "frontend/src/index.css",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-7"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-generate-and-include-required-static-image-assets-and-render-them-in-the-ui-from-frontend-public-assets-generated-do-not-serve-images-from-the-backend",
+      "featureTitle": "Generate and include required static image assets and render them in the UI from frontend/public/assets/generated (do not serve images from the backend).",
+      "files": [
+        "frontend/src/components/fantasy/RoleIcon.tsx",
+        "frontend/src/components/layout/AppHeader.tsx",
+        "frontend/src/pages/MatchLobbyPage.tsx",
+        "frontend/src/pages/TeamBuilderPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

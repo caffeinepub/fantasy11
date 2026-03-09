@@ -1,0 +1,174 @@
+{
+  "kind": "build_request",
+  "title": "Fantasy Sports App (Dream11-style) MVP",
+  "projectName": "Fantasy11",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement Internet Identity sign-in and show the signed-in user state across the app (signed out, signing in, signed in).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A user can sign in and sign out using Internet Identity.",
+        "The UI clearly indicates whether the user is signed in and shows a stable user identifier (e.g., principal text).",
+        "Unauthenticated users can browse public pages but must sign in to create/join contests and save teams."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create a backend data model and APIs for a fantasy sports MVP: matches, players, contests, user entries (teams), and a simple scoring system; persist all data in the single Motoko actor.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes query/update methods to: list matches, list players by match, list contests by match, create contest, join contest by submitting a team, and get a user’s entries.",
+        "Data is persisted across canister upgrades using stable variables (no external database).",
+        "Scoring rules are represented in a way that allows computing a total score for an entry based on player stats (even if stats are manually provided in MVP)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Build core user flows in the frontend: Match Lobby (browse matches), Contest Lobby (browse contests for a match), Team Builder (select players within constraints), and My Contests/Entries (view joined contests and submitted teams).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can browse a list of matches and open a match detail page.",
+        "User can view contests for a match and open a contest detail page.",
+        "User can build a fantasy team for a match by selecting players and submitting the entry to join a contest.",
+        "User can see a list of their joined contests/entries and open an entry to view the chosen team composition."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Add team-building constraints typical of Dream11-style apps: fixed team size, per-role minimum/maximum, and a credit/budget cap; validate constraints on both frontend and backend.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Frontend prevents submission when constraints are not met and shows a clear validation message in English.",
+        "Backend rejects invalid entries even if the frontend is bypassed, returning a structured error.",
+        "At minimum, constraints include: total players required, a budget cap, and role-based limits (e.g., batters/bowlers/all-rounders/keeper equivalents depending on chosen sport model)."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Provide an admin-only (developer) setup path to seed demo data (matches, players, contests) so the app is usable without integrating external sports APIs.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "There is a backend method to initialize/seed demo data idempotently (safe to call multiple times).",
+        "The seeded data includes at least: 2 matches, 20+ players per match with roles and credits, and 2+ contests per match.",
+        "Seeding is restricted (e.g., only callable by the canister controller or a configured admin principal)."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Add a simple scoring workflow for MVP: allow admin to submit player stats for a match and compute entry scores + contest leaderboard from those stats.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Admin can submit/update player stats for a match via a backend update method.",
+        "Backend can compute and return a leaderboard for a contest (entries sorted by score).",
+        "Frontend displays the contest leaderboard page showing rank, entry owner, and total points."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Create a coherent visual theme and layout system for a fantasy-sports product (distinct style, consistent typography, spacing, and component styling) using Tailwind + shadcn components; avoid blue/purple as primary brand colors.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "App uses a consistent color palette (not primarily blue/purple), typography, and spacing across all pages.",
+        "Key screens (Match Lobby, Contest Lobby, Team Builder, My Entries, Leaderboard) share a consistent navigation/header pattern.",
+        "All user-facing text is in English."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Generate and include required static image assets and render them in the UI from frontend/public/assets/generated (do not serve images from the backend).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Create a  app like dream 11"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All required generated images exist under frontend/public/assets/generated with the specified filenames.",
+        "The app displays the logo in the header and uses the hero/banner artwork on the landing or Match Lobby page.",
+        "No backend endpoints are used to fetch these static images."
+      ]
+    }
+  ],
+  "constraints": [
+    "Use a single Motoko actor for all backend logic and persistence.",
+    "Do not use external databases or third-party sports data APIs unless the user provides endpoints/keys later.",
+    "Do not implement real-time features (e.g., websockets) for live match updates.",
+    "Frontend must not modify files under frontend/src/components/ui or other immutable paths; compose them instead.",
+    "Use English for all user-facing UI text."
+  ],
+  "nonGoals": [
+    "Real-money deposits/withdrawals, betting, or payment processing.",
+    "Integration with official sports providers for schedules, squads, or live scoring.",
+    "Advanced anti-fraud, KYC, referrals, push notifications, or social features.",
+    "Multi-sport completeness; MVP can model a single sport with roles and credits."
+  ],
+  "imageRequirements": {
+    "required": [
+      "App logo: bold fantasy-sports emblem, modern flat style (fantasy11-logo.dim_512x512.png)",
+      "Wide hero/banner illustration: stadium + abstract player silhouettes, warm energetic palette (fantasy11-hero.dim_1600x600.png)",
+      "Set of 4 role icons in consistent style (role-icons-set.dim_512x512.png)"
+    ],
+    "edits": []
+  }
+}

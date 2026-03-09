@@ -1,0 +1,254 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fantasy11 (Dream11-style) MVP — Frontend Implementation Plan",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Implement Internet Identity sign-in/sign-out and surface signed-out/signing-in/signed-in state across the app, gating join/submit actions while keeping public browsing accessible.",
+      "acceptanceCriteria": [
+        "A user can sign in and sign out using Internet Identity.",
+        "The UI clearly indicates whether the user is signed in and shows a stable user identifier (e.g., principal text).",
+        "Unauthenticated users can browse public pages but must sign in to create/join contests and save teams."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the top-level app shell that reads Internet Identity state via the existing useInternetIdentity hook and shows global auth status (signed out / signing in / signed in), including a sign-in/sign-out control and app-wide gating for join/submit actions. Use the selected authorization component’s frontend guidance for Internet Identity + profile setup patterns; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "create",
+          "description": "Add a reusable login/logout button component that reflects loginStatus ('logging-in' disabled) and clears cached queries on logout. Use the selected authorization component’s recommended login button behavior and cache-clearing guidance; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/ProfileSetupModal.tsx",
+          "operation": "create",
+          "description": "Create a first-login profile setup modal to collect a display name using getCallerUserProfile/saveCallerUserProfile. Implement the 'prevent modal flash' loading-state approach recommended by the selected authorization component; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useCurrentUser.ts",
+          "operation": "create",
+          "description": "Add a hook that composes useInternetIdentity + useActor + react-query to provide isAuthenticated, principal text, current user profile (name), and role (via getCallerUserRole/isCallerAdmin). Use the selected authorization component’s frontend guidance on profile queries, actor dependency, and auth state; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useActor.ts",
+          "operation": "modify",
+          "description": "Ensure actor recreation and query invalidation behavior remains correct when identity changes and that logout flows can fully clear cached app data (to support signed-out state across the app)."
+        },
+        {
+          "path": "frontend/src/components/auth/RequireAuthInline.tsx",
+          "operation": "create",
+          "description": "Create a small inline guard component used on join/submit interactions to prompt sign-in (instead of blocking public browsing). Use the selected authorization component’s guidance on handling authorization failures gracefully; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Implement core frontend flows: Match Lobby, Contest Lobby, Team Builder, and My Contests/Entries, wired together with navigation and backend calls.",
+      "acceptanceCriteria": [
+        "User can browse a list of matches and open a match detail page.",
+        "User can view contests for a match and open a contest detail page.",
+        "User can build a fantasy team for a match by selecting players and submitting the entry to join a contest.",
+        "User can see a list of their joined contests/entries and open an entry to view the chosen team composition."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the required routes and navigation for Match Lobby, Match detail/Contest Lobby, Contest detail + Team Builder entry flow, and My Entries. Ensure pages are not orphaned and are reachable from the global header navigation."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a shared layout (header + main container) used by all key screens to enforce consistent navigation and spacing using Tailwind and composed shadcn components (do not modify immutable ui paths). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/MatchLobbyPage.tsx",
+          "operation": "create",
+          "description": "Implement Match Lobby to browse matches using backend getMatches(), show match cards, and link to match detail/contests view. Compose shadcn components for cards/buttons. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/MatchDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement match detail page that shows match metadata and embeds/links to Contest Lobby for that match (contests list)."
+        },
+        {
+          "path": "frontend/src/pages/ContestLobbyPage.tsx",
+          "operation": "create",
+          "description": "Implement Contest Lobby for a match using backend getContestsByMatch(matchId) and allow opening contest details. Keep browsing public."
+        },
+        {
+          "path": "frontend/src/pages/ContestDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement contest detail view with CTA to build/join via Team Builder; include link to Leaderboard screen for that contest."
+        },
+        {
+          "path": "frontend/src/pages/TeamBuilderPage.tsx",
+          "operation": "create",
+          "description": "Implement Team Builder UI for a given match/contest: list players (from backend getPlayers()) and allow selecting a team; enforce constraints (see REQ-4) and submitTeam(contestId, playerIds) only when authenticated. Compose shadcn components (tables, badges, dialogs) without modifying immutable ui paths. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/MyEntriesPage.tsx",
+          "operation": "create",
+          "description": "Implement My Contests/Entries page using backend getUserEntries(); require authentication to view personal entries (show an auth prompt when signed out)."
+        },
+        {
+          "path": "frontend/src/pages/EntryDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement entry detail view to display the chosen team composition (resolve playerIds to player objects) and show score where available."
+        },
+        {
+          "path": "frontend/src/hooks/useFantasyQueries.ts",
+          "operation": "create",
+          "description": "Create react-query hooks for reading matches, contests-by-match, players, user entries, and single contest leaderboard to keep pages thin and consistent."
+        },
+        {
+          "path": "frontend/src/hooks/useFantasyMutations.ts",
+          "operation": "create",
+          "description": "Create react-query mutations for submitTeam and any other required write actions used by the Team Builder flow; ensure errors are surfaced as English UI messages."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Add Dream11-style team-building constraints (team size, role min/max, budget cap) with clear frontend validation before submission.",
+      "acceptanceCriteria": [
+        "Frontend prevents submission when constraints are not met and shows a clear validation message in English.",
+        "Backend rejects invalid entries even if the frontend is bypassed, returning a structured error.",
+        "At minimum, constraints include: total players required, a budget cap, and role-based limits (e.g., batters/bowlers/all-rounders/keeper equivalents depending on chosen sport model)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/domain/teamConstraints.ts",
+          "operation": "create",
+          "description": "Define the MVP constraint rules and helpers (team size, budget cap, per-role min/max) and export a validateTeam(players, selectedIds) function returning user-friendly English validation messages."
+        },
+        {
+          "path": "frontend/src/pages/TeamBuilderPage.tsx",
+          "operation": "modify",
+          "description": "Integrate constraint validation: show remaining credits/budget, role counts, and block submit until valid; display clear English validation messages. Also handle backend rejections gracefully and show an English error message to the user."
+        },
+        {
+          "path": "frontend/src/components/fantasy/TeamSummaryPanel.tsx",
+          "operation": "create",
+          "description": "Add a reusable summary panel to show selected count, credits used/remaining, role counts, and current validation state using Tailwind + composed shadcn components. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Display contest leaderboard and add a minimal admin scoring UI to submit/update player stats for a match (MVP workflow).",
+      "acceptanceCriteria": [
+        "Admin can submit/update player stats for a match via a backend update method.",
+        "Backend can compute and return a leaderboard for a contest (entries sorted by score).",
+        "Frontend displays the contest leaderboard page showing rank, entry owner, and total points."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/LeaderboardPage.tsx",
+          "operation": "create",
+          "description": "Implement a Leaderboard page for a contest using backend getLeaderboard(contestId), rendering rank, entry owner (principal text or user name when resolvable), and total points in English. Compose shadcn table components without modifying immutable ui paths. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register navigation/route wiring for the Leaderboard page from contest detail, and add an admin-only route for scoring submission UI (guarded by isCallerAdmin/getCallerUserRole)."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminScoringPage.tsx",
+          "operation": "create",
+          "description": "Create a minimal admin-only page that allows selecting a match and submitting/updating player scores via submitMatchResults(matchId, playerScores). Guard access in the UI using role checks from the selected authorization component guidance (show an access denied state for non-admin). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminGuard.tsx",
+          "operation": "create",
+          "description": "Create a simple admin guard wrapper that checks isCallerAdmin (or role) and either renders children or an English Access Denied screen. Use the selected authorization component’s frontend guidance for access control UI; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useFantasyMutations.ts",
+          "operation": "modify",
+          "description": "Add a mutation wrapper for submitMatchResults and ensure errors from authorization/validation are shown as clear English messages."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Create a coherent Tailwind + shadcn-based visual theme and layout system for a fantasy sports product, avoiding blue/purple as primary colors and ensuring consistent English UI.",
+      "acceptanceCriteria": [
+        "App uses a consistent color palette (not primarily blue/purple), typography, and spacing across all pages.",
+        "Key screens (Match Lobby, Contest Lobby, Team Builder, My Entries, Leaderboard) share a consistent navigation/header pattern.",
+        "All user-facing text is in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Add global Tailwind/shadcn CSS variables for a warm energetic palette (avoid blue/purple as primary), consistent typography, and base spacing rules; ensure the design applies across all pages."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust theme extensions (as needed) to align with the new non-blue/purple primary palette and consistent typography/spacing tokens, while keeping shadcn variable-based color wiring intact."
+        },
+        {
+          "path": "frontend/src/components/layout/AppHeader.tsx",
+          "operation": "create",
+          "description": "Create a consistent header (logo, nav links to Matches/My Entries, auth control, user display name) composed from shadcn components; do not modify immutable ui component files. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Ensure all key screens render under the shared layout and follow consistent spacing/typography patterns."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add required generated static image assets under frontend/public/assets/generated and render them in the UI (logo in header; hero/banner on Match Lobby).",
+      "acceptanceCriteria": [
+        "All required generated images exist under frontend/public/assets/generated with the specified filenames.",
+        "The app displays the logo in the header and uses the hero/banner artwork on the landing or Match Lobby page.",
+        "No backend endpoints are used to fetch these static images."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/fantasy11-logo.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated app logo asset at the required path so the frontend can render it as a static file."
+        },
+        {
+          "path": "frontend/public/assets/generated/fantasy11-hero.dim_1600x600.png",
+          "operation": "create",
+          "description": "Add the generated wide hero/banner illustration asset at the required path so the frontend can render it as a static file."
+        },
+        {
+          "path": "frontend/public/assets/generated/role-icons-set.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated role icons set asset at the required path so the frontend can render it as a static file."
+        },
+        {
+          "path": "frontend/src/components/layout/AppHeader.tsx",
+          "operation": "modify",
+          "description": "Render the static logo image from frontend/public/assets/generated/fantasy11-logo.dim_512x512.png in the header."
+        },
+        {
+          "path": "frontend/src/pages/MatchLobbyPage.tsx",
+          "operation": "modify",
+          "description": "Render the hero/banner image from frontend/public/assets/generated/fantasy11-hero.dim_1600x600.png near the top of the Match Lobby page (no backend image fetching)."
+        },
+        {
+          "path": "frontend/src/components/fantasy/RoleIcon.tsx",
+          "operation": "create",
+          "description": "Create a small role icon renderer that uses frontend/public/assets/generated/role-icons-set.dim_512x512.png (e.g., via sprite-like cropping or simple mapping strategy) to visually label player roles in Team Builder; compose with Tailwind/shadcn. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/TeamBuilderPage.tsx",
+          "operation": "modify",
+          "description": "Use the RoleIcon component to visually indicate player roles in the player list and selected team summary."
+        }
+      ]
+    }
+  ]
+}
